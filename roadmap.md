@@ -8,3 +8,8 @@
 - [x] Add page-local dashboard read tool, validate manifest and safe return tests, and check consent error states and approve/deny with a mocked provider.
 - [ ] Verify hosted OAuth connection and remote tool calls after republishing; Google/signup round trips remain unverified.
 - [ ] Republish the final integration (requires the user's publication).
+
+# Programming Learning automatic tests
+- [x] Expand every active exercise with diverse visible and hidden inputs; correct inconsistent model solutions.
+- [x] Keep visible output aligned when hidden tests occur between visible tests.
+- [x] Verify all 158 cases in Python and JavaScript (316 Worker executions), plus authenticated failure, Run without XP, success in both languages, repeated submission without XP, and leaderboard/level updates from 36 XP/level 2 to 116 XP/level 3.

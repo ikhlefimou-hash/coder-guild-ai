@@ -34,6 +34,15 @@ export const starter = (c: LabChallenge, lang: LabLang) =>
 export type RunResult = { ok: boolean; value?: unknown; error?: string };
 export type RunOut = { results?: RunResult[]; logs: string[]; error?: string };
 
+/** Keep visible results aligned even when hidden cases precede them. */
+export function visibleTestRun(tests: LabTest[], run: RunOut) {
+  return {
+    ...run,
+    visible: tests.filter((test) => !test.is_hidden),
+    results: run.results?.filter((_, index) => !tests[index]?.is_hidden),
+  };
+}
+
 const JS_WORKER = `
 self.onmessage = (e) => {
   const { code, fn, inputs } = e.data;

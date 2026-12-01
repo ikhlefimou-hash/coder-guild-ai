@@ -15,7 +15,7 @@ import Editor from "@monaco-editor/react";
 import { useTheme } from "next-themes";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  labApi, loc, starter, runCode, jsonEqual, show, levelProgress, badgeFor,
+  labApi, loc, starter, runCode, jsonEqual, show, levelProgress, badgeFor, visibleTestRun,
   type LabChallenge, type LabLevel, type LabLang, type LabTest, type LabStats, type RunOut, type Loc,
 } from "@/lib/lab";
 import { lessonApi, type LabLesson } from "@/lib/lab";
@@ -110,7 +110,7 @@ export default function CodeLab() {
     try {
       const res = await exec(true);
       if (!res) return;
-      setOut({ ...res.r, visible: res.list.filter((x) => !x.is_hidden) });
+      setOut(visibleTestRun(res.list, res.r));
       const outputs = res.list.map((_, i) => { const x = res.r.results?.[i]; return x?.ok ? x.value : { __error: x?.error ?? res.r.error ?? "error" }; });
       const s = await labApi.submit(active.id, plang, code, outputs);
       if (s.passed) {
