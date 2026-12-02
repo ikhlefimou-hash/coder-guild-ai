@@ -380,6 +380,36 @@ export type Database = {
         }
         Relationships: []
       }
+      git_repositories: {
+        Row: {
+          objects: NonNullable<Json>
+          revision: number
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          objects?: NonNullable<Json>
+          revision?: number
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          objects?: NonNullable<Json>
+          revision?: number
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "git_repositories_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_images: {
         Row: {
           caption: string | null
@@ -508,6 +538,36 @@ export type Database = {
             foreignKeyName: "group_posts_group_id_fkey"
             columns: ["group_id"]
             isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_workspaces: {
+        Row: {
+          created_at: string
+          created_by: string
+          group_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          group_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          group_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_workspaces_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: true
             referencedRelation: "groups"
             referencedColumns: ["id"]
           },
@@ -1047,6 +1107,213 @@ export type Database = {
         }
         Relationships: []
       }
+      workspace_activity: {
+        Row: {
+          action: string
+          created_at: string
+          details: NonNullable<Json>
+          id: number
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: never
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: never
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_activity_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_documents: {
+        Row: {
+          content: string
+          file_id: string
+          revision: number
+          snapshot: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          file_id: string
+          revision?: number
+          snapshot: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          content?: string
+          file_id?: string
+          revision?: number
+          snapshot?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_documents_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: true
+            referencedRelation: "workspace_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_documents_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_files: {
+        Row: {
+          created_by: string
+          id: string
+          is_folder: boolean
+          language: string
+          name: string
+          parent_id: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_by: string
+          id?: string
+          is_folder?: boolean
+          language?: string
+          name: string
+          parent_id?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_by?: string
+          id?: string
+          is_folder?: boolean
+          language?: string
+          name?: string
+          parent_id?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_files_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_files_workspace_id_parent_id_fkey"
+            columns: ["workspace_id", "parent_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_files"
+            referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
+      workspace_permissions: {
+        Row: {
+          permissions: string[]
+          role_name: string
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          permissions?: string[]
+          role_name?: string
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          permissions?: string[]
+          role_name?: string
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_permissions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_sessions: {
+        Row: {
+          client_id: number
+          file_id: string | null
+          id: string
+          state: NonNullable<Json>
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: number
+          file_id?: string | null
+          id: string
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          client_id?: number
+          file_id?: string | null
+          id?: string
+          state?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_sessions_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_sessions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1139,6 +1406,24 @@ export type Database = {
         }
         Returns: Json
       }
+      workspace_allowed: {
+        Args: { _permission: string; _user: string; _workspace: string }
+        Returns: boolean
+      }
+      workspace_create: {
+        Args: { _actor: string; _group: string }
+        Returns: string
+      }
+      workspace_mutate: {
+        Args: {
+          _action: string
+          _actor: string
+          _data: Json
+          _workspace: string
+        }
+        Returns: Json
+      }
+      workspace_notify: { Args: { _workspace: string }; Returns: undefined }
     }
     Enums: {
       ai_role: "user" | "assistant"

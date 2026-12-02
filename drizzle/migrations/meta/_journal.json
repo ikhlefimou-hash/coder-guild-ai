@@ -22,6 +22,20 @@
       "when": 1793825279093,
       "tag": "0002_lab_lessons_and_solutions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796239613612,
+      "tag": "0003_collaborative_group_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796239712914,
+      "tag": "0004_workspace_file_parent_index",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+CREATE INDEX workspace_files_directory_idx ON public.workspace_files(workspace_id,parent_id);

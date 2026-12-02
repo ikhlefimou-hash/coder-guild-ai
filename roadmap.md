@@ -1,3 +1,12 @@
+# DevHub Collaborative Workspace
+- [ ] Inspect Groups, membership, editor, and database access rules.
+- [ ] Add admin-controlled workspace access, hierarchical files, editor, and activity.
+- [ ] Add durable authorized Yjs collaboration and verify concurrent editing/revocation.
+- [ ] Add genuine Git operations with backend authorization and concurrency protection.
+- [ ] Connect remote GitHub OAuth (requires a configured per-user OAuth client).
+- [ ] Enable isolated terminal execution (requires an external secure execution service).
+- [ ] Test permissions, collaboration, Git, and desktop/mobile; document operational limits.
+
 # Apple-inspired redesign
 - [ ] Replace the shared palette, typography, surfaces, and controls.
 - [ ] Redesign sign-in, navigation, dashboard, and module presentation without changing data or permissions.
