@@ -1,4 +1,8 @@
 # Architecture rules
+- Keep group workspace actions in authenticated edge functions with membership-aware service-only transactional mutations and read RLS; permissions are never inferred from group membership alone.
+- Persist Yjs snapshots with revision-checked merging and broadcast only data-free per-user doorbells; every refetch and save rechecks current authorization.
+- Store genuine Git object files behind a revision-checked server-only repository store, never simulate commits as application rows or execute workspace source on the server.
+- Keep terminal execution unavailable until an external isolated execution service is configured; GitHub remote authorization must use a per-user connector, not shared credentials.
 - Express the application's appearance through semantic HSL tokens and shared UI components so every module follows the same theme.
 - Manage appearance with next-themes using the existing `theme` storage key so saved choices and system appearance apply across all pages without reloads.
 - Keep visual redesigns separate from authentication, encryption, database access, and permission logic so existing functionality is preserved.

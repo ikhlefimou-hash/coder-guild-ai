@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState, useCallback, lazy, Suspense } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,8 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 import { z } from "zod";
+import { workspaceText } from "@/components/workspace/text";
+const GroupWorkspace = lazy(() => import("@/components/workspace/GroupWorkspace"));
 
 type Visibility = "public" | "private";
 type GroupRole = "admin" | "moderator" | "member";
@@ -103,7 +105,9 @@ export default function GroupDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, signOut, isAdmin: isPlatformAdmin } = useAuth();
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, lang, dir } = useI18n();
+  const ws = workspaceText(lang);
+  const [searchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(true);
   const [group, setGroup] = useState<Group | null>(null);
@@ -117,7 +121,7 @@ export default function GroupDetail() {
   const [images, setImages] = useState<GroupImage[]>([]);
   const [uploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("posts");
+  const [activeTab, setActiveTab] = useState<string>(searchParams.has("workspaceFile") ? "workspace" : "posts");
 
   const isMember = myRole !== null;
   const isAdmin = myRole === "admin";
@@ -134,8 +138,6 @@ export default function GroupDetail() {
 
   const load = useCallback(async () => {
     if (!id || !user) return;
-    setLoading(true);
-
     const { data: g, error: gErr } = await supabase.from("groups").select("*").eq("id", id).maybeSingle();
     if (gErr || !g) {
       toast.error("لا يمكن الوصول لهذه المجموعة");
@@ -212,7 +214,7 @@ export default function GroupDetail() {
   useEffect(() => {
     if (!id) return;
     const channel = supabase
-      .channel(`group-${id}`)
+      .channel(`group-${id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "group_posts", filter: `group_id=eq.${id}` },
@@ -422,7 +424,7 @@ export default function GroupDetail() {
   const canSeeContent = isMember || group.visibility === "public";
 
   return (
-    <div className={`container ${activeTab === "posts" ? "flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden py-3" : "py-6"}`} dir="rtl">
+    <div className={`container ${activeTab === "posts" ? "flex h-[calc(100dvh-3.5rem)] flex-col overflow-hidden py-3" : "py-6"}`} dir={dir}>
       <Button variant="ghost" size="sm" asChild className="mb-3">
         <Link to="/dashboard/groups">
           <ArrowRight className="ml-1 h-4 w-4" />
@@ -510,13 +512,24 @@ export default function GroupDetail() {
       ) : (
         <Tabs value={activeTab} onValueChange={setActiveTab} className={activeTab === "posts" ? "flex min-h-0 flex-1 flex-col" : ""}>
           <TabsList className="w-full justify-start overflow-x-auto">
-            <TabsTrigger value="posts">المنشورات</TabsTrigger>
+            <TabsTrigger value="posts">{ws.chat}</TabsTrigger>
+            <TabsTrigger value="workspace">{ws.workspace}</TabsTrigger>
+            <TabsTrigger value="git">{ws.git}</TabsTrigger>
             <TabsTrigger value="images">الصور</TabsTrigger>
-            <TabsTrigger value="files">الملفات</TabsTrigger>
+            <TabsTrigger value="files">{ws.files}</TabsTrigger>
             <TabsTrigger value="links">الروابط</TabsTrigger>
-            <TabsTrigger value="members">الأعضاء</TabsTrigger>
+            <TabsTrigger value="members">{ws.members}</TabsTrigger>
+            <TabsTrigger value="activity">{ws.activity}</TabsTrigger>
             {isAdmin && <TabsTrigger value="requests">الطلبات ({requests.length})</TabsTrigger>}
           </TabsList>
+
+          {["workspace", "git", "files", "activity"].includes(activeTab) && id && (
+            <TabsContent value={activeTab}>
+              <Suspense fallback={<Loader2 className="m-8 h-6 w-6 animate-spin text-primary" />}>
+                <GroupWorkspace groupId={id} view={activeTab} onChat={() => setActiveTab("posts")} />
+              </Suspense>
+            </TabsContent>
+          )}
 
           <TabsContent value="posts" className="mt-2 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
             {/* Chat area (full width) */}
@@ -551,6 +564,9 @@ export default function GroupDetail() {
                               </p>
                             )}
                             <p className="whitespace-pre-wrap break-words">{p.content}</p>
+                            {p.content.match(/\?workspaceFile=([a-f0-9-]{36})/) && (
+                              <Link className="underline" to={`?workspaceFile=${p.content.match(/\?workspaceFile=([a-f0-9-]{36})/)?.[1]}`} onClick={() => setActiveTab("workspace")}>{ws.workspace}</Link>
+                            )}
                             <p className={`mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                               {new Date(p.created_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}
                             </p>
@@ -639,14 +655,6 @@ export default function GroupDetail() {
                 </button>
               </div>
             </div>
-          </TabsContent>
-
-          <TabsContent value="files" className="pt-4">
-            <Card className="border-dashed">
-              <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                لا توجد ملفات بعد.
-              </CardContent>
-            </Card>
           </TabsContent>
 
           <TabsContent value="links" className="pt-4">
