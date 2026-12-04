@@ -1414,6 +1414,10 @@ export type Database = {
         Args: { _actor: string; _group: string }
         Returns: string
       }
+      workspace_git_apply: {
+        Args: { _actor: string; _data: Json; _workspace: string }
+        Returns: Json
+      }
       workspace_mutate: {
         Args: {
           _action: string
