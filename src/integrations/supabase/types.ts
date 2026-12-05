@@ -75,6 +75,34 @@ export type Database = {
           },
         ]
       }
+      app_user_connections: {
+        Row: {
+          connection_key_ciphertext: string
+          connector_id: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          connection_key_ciphertext: string
+          connector_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          connection_key_ciphertext?: string
+          connector_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       challenge_attempts: {
         Row: {
           challenge_id: string
@@ -379,6 +407,42 @@ export type Database = {
           sender_id?: string
         }
         Relationships: []
+      }
+      git_remotes: {
+        Row: {
+          configured_by: string
+          owner: string
+          provider: string
+          repository: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          configured_by: string
+          owner: string
+          provider?: string
+          repository: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          configured_by?: string
+          owner?: string
+          provider?: string
+          repository?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "git_remotes_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: true
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       git_repositories: {
         Row: {
@@ -1232,6 +1296,39 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "workspace_files"
             referencedColumns: ["workspace_id", "id"]
+          },
+        ]
+      }
+      workspace_oauth_requests: {
+        Row: {
+          created_at: string
+          id: string
+          nonce: string
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          nonce: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nonce?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_oauth_requests_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "group_workspaces"
+            referencedColumns: ["id"]
           },
         ]
       }

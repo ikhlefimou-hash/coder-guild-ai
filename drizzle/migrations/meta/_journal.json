@@ -43,6 +43,13 @@
       "when": 1796377606423,
       "tag": "0005_workspace_atomic_git_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796480466177,
+      "tag": "0006_workspace_github_user_connections",
+      "breakpoints": true
     }
   ]
 }
